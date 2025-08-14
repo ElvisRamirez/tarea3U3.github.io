@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Blog Institucional ESPE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><radialGradient id="a" cx="50%" cy="0%"><stop offset="0%" stop-color="rgba(255,255,255,.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><rect width="100" height="20" fill="url(%23a)"/></svg>');
+            opacity: 0.1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .post-form {
+            padding: 30px;
+            background: white;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .post-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .post-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .char-counter {
+            text-align: right;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #657786;
+        }
+
+        .char-counter.warning {
+            color: #f39c12;
+        }
+
+        .char-counter.danger {
+            color: #e74c3c;
+        }
+
+        .post-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .post-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .post-btn:active {
+            transform: translateY(0);
+        }
+
+        .post-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .posts-container {
+            padding: 0 30px 30px;
+            background: white;
+        }
+
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .posts-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .posts-count {
+            background: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .post-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 0%, rgba(52, 152, 219, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .post-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-left-color: #2980b9;
+        }
+
+        .post-content {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #657786;
+            position: relative;
+            z-index: 1;
+        }
+
+        .post-time {
+            font-weight: 500;
+        }
+
+        .post-id {
+            background: rgba(52, 152, 219, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-family: monospace;
+        }
+
+        .no-posts {
+            text-align: center;
+            color: #657786;
+            font-style: italic;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .post-form, .posts-container {
+                padding: 20px;
+            }
+
+            .posts-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎓 Micro-Blog ESPE</h1>
+            <p>Comunicación Institucional - Universidad de las Fuerzas Armadas</p>
+        </header>
+
+        <section class="post-form">
+            <div id="successMessage" class="success-message">
+                ✅ ¡Mensaje publicado exitosamente!
+            </div>
+
+            <form id="postForm">
+                <div class="form-group">
+                    <label for="postContent">¿Qué está pasando en ESPE?</label>
+                    <textarea 
+                        id="postContent" 
+                        class="post-input" 
+                        placeholder="Comparte noticias, eventos, logros académicos o cualquier información relevante para la comunidad ESPE..."
+                        maxlength="280"
+                        required
+                    ></textarea>
+                    <div id="charCounter" class="char-counter">0/280 caracteres</div>
+                </div>
+                <button type="submit" id="postBtn" class="post-btn">
+                    📝 Publicar Mensaje
+                </button>
+            </form>
+        </section>
+
+        <section class="posts-container">
+            <div class="posts-header">
+                <h2 class="posts-title">📢 Mensajes Recientes</h2>
+                <span id="postsCount" class="posts-count">0 mensajes</span>
+            </div>
+            <div id="postsContainer">
+                <div class="no-posts">
+                    🤔 No hay mensajes aún. ¡Sé el primero en publicar!
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        class MicroBlogApp {
+            constructor() {
+                this.posts = this.loadPosts();
+                this.initializeEventListeners();
+                this.renderPosts();
+                this.updatePostsCount();
+            }
+
+            initializeEventListeners() {
+                const form = document.getElementById('postForm');
+                const postContent = document.getElementById('postContent');
+                const charCounter = document.getElementById('charCounter');
+
+                // Character counter
+                postContent.addEventListener('input', () => {
+                    const length = postContent.value.length;
+                    const remaining = 280 - length;
+                    
+                    charCounter.textContent = `${length}/280 caracteres`;
+                    
+                    if (length > 250) {
+                        charCounter.className = 'char-counter warning';
+                    }
+                    if (length > 270) {
+                        charCounter.className = 'char-counter danger';
+                    }
+                    if (length <= 250) {
+                        charCounter.className = 'char-counter';
+                    }
+
+                    // Disable button if over limit
+                    const postBtn = document.getElementById('postBtn');
+                    postBtn.disabled = length === 0 || length > 280;
+                });
+
+                // Form submission
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.createPost();
+                });
+            }
+
+            createPost() {
+                const postContent = document.getElementById('postContent');
+                const content = postContent.value.trim();
+
+                if (!content || content.length > 280) {
+                    return;
+                }
+
+                const newPost = {
+                    id: this.generateId(),
+                    content: content,
+                    timestamp: new Date(),
+                    formattedTime: this.formatTime(new Date())
+                };
+
+                this.posts.unshift(newPost);
+                this.savePosts();
+                this.renderPosts();
+                this.updatePostsCount();
+                this.showSuccessMessage();
+                
+                // Reset form
+                postContent.value = '';
+                document.getElementById('charCounter').textContent = '0/280 caracteres';
+                document.getElementById('charCounter').className = 'char-counter';
+                document.getElementById('postBtn').disabled = true;
+            }
+
+            generateId() {
+                return 'post_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            formatTime(date) {
+                const now = new Date();
+                const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+                
+                if (diffInMinutes < 1) {
+                    return 'Ahora mismo';
+                } else if (diffInMinutes < 60) {
+                    return `Hace ${diffInMinutes} minuto${diffInMinutes > 1 ? 's' : ''}`;
+                } else if (diffInMinutes < 1440) {
+                    const hours = Math.floor(diffInMinutes / 60);
+                    return `Hace ${hours} hora${hours > 1 ? 's' : ''}`;
+                } else {
+                    return date.toLocaleDateString('es-ES', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+            }
+
+            renderPosts() {
+                const container = document.getElementById('postsContainer');
+                
+                if (this.posts.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-posts">
+                            🤔 No hay mensajes aún. ¡Sé el primero en publicar!
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.posts.map(post => `
+                    <div class="post-item fade-in">
+                        <div class="post-content">${this.escapeHtml(post.content)}</div>
+                        <div class="post-meta">
+                            <span class="post-time">📅 ${post.formattedTime}</span>
+                            <span class="post-id">#${post.id.split('_')[2]}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            updatePostsCount() {
+                const countElement = document.getElementById('postsCount');
+                const count = this.posts.length;
+                countElement.textContent = `${count} mensaje${count !== 1 ? 's' : ''}`;
+            }
+
+            showSuccessMessage() {
+                const message = document.getElementById('successMessage');
+                message.style.display = 'block';
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, 3000);
+            }
+
+            loadPosts() {
+                // Since we can't use localStorage in Claude artifacts,
+                // we'll use a simple array that resets on page reload
+                return [
+                    {
+                        id: 'post_demo_1',
+                        content: '¡Bienvenidos al nuevo sistema de micro-blogging de ESPE! 🎉 Compartan sus ideas, noticias y logros académicos con toda la comunidad universitaria.',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 15), // 15 minutes ago
+                        formattedTime: this.formatTime(new Date(Date.now() - 1000 * 60 * 15))
+                    },
+                    {
+                        id: 'post_demo_2',
+                        content: 'Recordatorio: La próxima semana inician las inscripciones para los cursos de extensión universitaria. No olviden revisar la oferta académica disponible. 📚',
+                        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
+                        formattedTime: this.formatTime(new Date(Date.now() - 1000 * 60 * 60 * 2))
+                    }
+                ];
+            }
+
+            savePosts() {
+                // In a real implementation, this would save to localStorage
+                // For Claude artifacts, we keep posts in memory only
+                console.log('Posts saved (in memory only):', this.posts.length);
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new MicroBlogApp();
+        });
+
+        // Update time stamps every minute
+        setInterval(() => {
+            if (window.microBlogApp) {
+                window.microBlogApp.renderPosts();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
